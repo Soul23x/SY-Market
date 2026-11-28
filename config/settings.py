@@ -60,6 +60,9 @@ EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.Em
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'no-reply@sy-market.local')
 
 
+TIME_ZONE = 'Asia/Damascus'
+
+
 # Application definition
 
 INSTALLED_APPS = [
