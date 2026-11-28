@@ -15,8 +15,8 @@ def approve_stores(modeladmin, request, queryset):
 def reject_stores(modeladmin, request, queryset):
     rejected = 0
     for store in queryset:
-        if store.rejection_reason is '':
-            modeladmin.message_user(request, f'"{store.name}" has no rejection reason')
+        if not store.rejection_reason.strip() :
+            modeladmin.message_user(request, f'"{store.name}" has no rejection reason', level=messages.ERROR)
             continue
         store.approval_status = StoreApprovalStatus.REJECTED
         store.save()
