@@ -44,7 +44,7 @@ def approve_payments(modeladmin, request, queryset):
 @admin.action(description='Reject selected payments')
 def reject_payments(modeladmin, request, queryset):
     rejected = 0
-    for payment in queryset.select_related('subscription__store__owner__store'):
+    for payment in queryset.select_related('subscription__store__owner__user'):
         if payment.status != SubscriptionPaymentStatus.PENDING:
             modeladmin.message_user(request, f'{payment.subscription.store.name} payment already handled', level=messages.ERROR)
             continue
@@ -55,7 +55,7 @@ def reject_payments(modeladmin, request, queryset):
         payment.reviewed_at = timezone.now()
         payment.reviewed_by = request.user
         payment.save()
-        send_mail('Payment Rejected', "Payment amount do not match plan's price", settings.DEFAULT_FROM_EMAIL, [payment.subscription.store.owner.user.email])
+        send_mail('Payment Rejected', f'Your payment was rejected. Reason: {payment.rejection_reason}', settings.DEFAULT_FROM_EMAIL, [payment.subscription.store.owner.user.email])
         rejected += 1
     modeladmin.message_user(request, f'{rejected} payment(s) rejected')
         
