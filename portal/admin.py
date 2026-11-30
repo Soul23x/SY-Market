@@ -4,6 +4,8 @@ from store.models import StoreApprovalStatus
 from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
+from django.core.mail import send_mail
+from django.conf import settings
 
 
 
@@ -39,6 +41,26 @@ def approve_payments(modeladmin, request, queryset):
 
 
 
+@admin.action(description='Reject selected payments')
+def reject_payments(modeladmin, request, queryset):
+    rejected = 0
+    for payment in queryset.select_related('subscription__store__owner__store'):
+        if payment.status != SubscriptionPaymentStatus.PENDING:
+            modeladmin.message_user(request, f'{payment.subscription.store.name} payment already handled', level=messages.ERROR)
+            continue
+        if not payment.rejection_reason.strip():
+            modeladmin.message_user(request, f'{payment.subscription.store.name} payment has no rejection reason', level=messages.ERROR)
+            continue
+        payment.status = SubscriptionPaymentStatus.REJECTED
+        payment.reviewed_at = timezone.now()
+        payment.reviewed_by = request.user
+        payment.save()
+        send_mail('Payment Rejected', "Payment amount do not match plan's price", settings.DEFAULT_FROM_EMAIL, [payment.subscription.store.owner.user.email])
+        rejected += 1
+    modeladmin.message_user(request, f'{rejected} payment(s) rejected')
+        
+
+
 # Register your models here.
 admin.site.register(Plan)
 
@@ -49,4 +71,4 @@ class SubscriptionPaymentAdmin(admin.ModelAdmin):
     list_display = ['transaction_id', 'subscription', 'amount', 'method', 'sender_phone', 'status', 'created_at']
     list_filter = ['status', 'method']
     search_fields = ['transaction_id', 'sender_phone']
-    actions = [approve_payments]
+    actions = [approve_payments,reject_payments]
