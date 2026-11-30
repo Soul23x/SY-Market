@@ -84,6 +84,8 @@ class SubscriptionPayment(models.Model):
 
     reviewed_by = models.ForeignKey('accounts.User',on_delete=models.SET_NULL,null=True,blank=True,related_name='reviewed_subscription_payments')
 
+    rejection_reason = models.TextField(blank=True, default='')
+
     class Meta:
         constraints = [UniqueConstraint(fields=['subscription'],condition=Q(status=SubscriptionPaymentStatus.PENDING),name='one_pending_payment_per_subscription')]
 
