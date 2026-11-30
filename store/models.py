@@ -1,7 +1,8 @@
 from django.db import models
 from django.core.validators import RegexValidator
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, ObjectDoesNotExist
 from django.conf import settings
+from portal.models import SubscriptionStatus
 
 
 RESERVED_SUBDOMAINS = ['www', 'admin', 'api', 'app', 'static', 'media']
@@ -45,6 +46,21 @@ class Store(models.Model):
     is_featured = models.BooleanField(default=False)
 
     rejection_reason = models.TextField(blank=True,default='')
+
+    @property
+    def is_live(self):
+        if self.approval_status != StoreApprovalStatus.APPROVED:
+            return False
+        if not self.is_active:
+            return False
+        try:
+            subscription = self.subscription
+        except ObjectDoesNotExist:
+            return False
+        if subscription.status == SubscriptionStatus.ACTIVE and subscription.is_expired is False:
+            return True
+        else:
+            return False
 
     def get_url(self):
         url = f'{settings.PLATFORM_SCHEME}://{self.subdomain}.{settings.PLATFORM_DOMAIN}'
