@@ -1,6 +1,9 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render
 from catalog.views import home as store_home
-from store.models import Store
+from store.models import Store, StoreApprovalStatus
+from .models import SubscriptionStatus
+from django.db.models import Q
+from django.utils import timezone
 
 
 # don't we need platform a logo and a banner ?
@@ -9,6 +12,14 @@ def landing(request):
     if request.store is not None:
         return store_home(request)
 
-    featured_stores = Store.objects.filter(is_active=True).select_related('config').order_by('-created_at')[:10]
+    live_stores = Store.objects.filter(
+        is_active=True,
+        approval_status=StoreApprovalStatus.APPROVED,
+        subscription__status=SubscriptionStatus.ACTIVE
+        ).filter(
+            Q(subscription__expires_at__isnull=True) | Q(subscription__expires_at__gt=timezone.now()) 
+        )
+    
+    featured_stores = live_stores.select_related('config').order_by('-created_at')[:10]
 
     return render(request,'portal/landing.html',{'featured_stores':featured_stores})
