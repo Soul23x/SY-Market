@@ -1,0 +1,25 @@
+{% extends "base-platform.html" %}
+
+{% block title %}Plans{% endblock title %}
+
+{% block content %}
+
+<h1 class='plans_header'>Choose a plan</h1>
+
+<div class='plans_block'>
+    {% for plan in plans %}
+    <div class='plan_card'>
+        <p>{{plan.name}}</p>
+        <p>{{plan.price}} SP</p>
+        <p>Max products: {{plan.max_products}}</p>
+        <p>Max employees: {{plan.max_employees}}</p>
+        {% if plan.allows_custom_theme %}
+        <p>Allows Custom Theme</p>
+        {% else %}
+        <p>Default Theme</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock content %}

@@ -1,9 +1,11 @@
 from django.shortcuts import render
 from catalog.views import home as store_home
 from store.models import Store, StoreApprovalStatus
-from .models import SubscriptionStatus
+from .models import SubscriptionStatus, Plan
 from django.db.models import Q
 from django.utils import timezone
+from django.contrib.auth.decorators import login_required
+
 
 
 # don't we need platform a logo and a banner ?
@@ -23,3 +25,10 @@ def landing(request):
     featured_stores = live_stores.select_related('config').order_by('-created_at')[:10]
 
     return render(request,'portal/landing.html',{'featured_stores':featured_stores})
+
+
+def plans(request):
+
+    plans = Plan.objects.filter(is_active=True).order_by('price')
+
+    return render(request,'portal/plans.html',{'plans':plans})
