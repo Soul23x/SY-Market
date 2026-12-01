@@ -1,0 +1,15 @@
+{% extends "base-platform.html" %}
+
+{% block title %}Create a store{% endblock title %}
+
+{% block content %}
+
+<p>Plan: {{plan.name}}</p>
+
+<form method='post' class='create_store_form'>
+    {% csrf_token %}
+    {{form.as_p}}
+    <button type='submit' class='confirm_button'>Make Store</button>
+</form>
+
+{% endblock content %}

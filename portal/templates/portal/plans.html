@@ -8,6 +8,7 @@
 
 <div class='plans_block'>
     {% for plan in plans %}
+    <a href="{% url 'create_store' plan.id %}">
     <div class='plan_card'>
         <p>{{plan.name}}</p>
         <p>{{plan.price}} SP</p>
@@ -19,6 +20,7 @@
         <p>Default Theme</p>
         {% endif %}
     </div>
+    </a>
     {% endfor %}
 </div>
 

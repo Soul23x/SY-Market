@@ -1,0 +1,8 @@
+from django import forms
+from store.models import Store
+
+
+class StoreCreateForm(forms.ModelForm):
+    class Meta:
+        model = Store
+        fields = ['name', 'subdomain', 'description', 'contact_phone', 'contact_email']

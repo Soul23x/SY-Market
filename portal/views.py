@@ -1,10 +1,16 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from catalog.views import home as store_home
 from store.models import Store, StoreApprovalStatus
-from .models import SubscriptionStatus, Plan
+from .models import SubscriptionStatus, Plan, Subscription
 from django.db.models import Q
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.core.exceptions import PermissionDenied
+from accounts.models import StoreOwner
+from store.models import StoreConfig, Colors, Theme, Font
+from .forms import StoreCreateForm
+
 
 
 
@@ -33,3 +39,36 @@ def plans(request):
     plans = Plan.objects.filter(is_active=True).order_by('price')
 
     return render(request,'portal/plans.html',{'plans':plans})
+
+
+@login_required
+def create_store(request, plan_id):
+
+    plan = get_object_or_404(Plan,id=plan_id, is_active=True)
+
+    if hasattr(request.user, 'store_owner'):
+        return redirect('plans')  # temporary, becomes "My Store" later
+
+    if request.user.employments.exists():
+        raise PermissionDenied('Employees cannot own a store')
+
+    if request.method == 'POST':
+        form = StoreCreateForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                owner = StoreOwner.objects.create(user=request.user)
+                store = form.save(commit=False)
+                store.owner=owner
+                store.save()
+                config=StoreConfig.objects.create(store=store, color_pattern=Colors.YELLOW, theme=Theme.LIGHT, font=Font.TAHOMA)
+                config.save()
+                if plan.price == 0:
+                    subscription = Subscription.objects.create(store=store, plan=plan, status=SubscriptionStatus.ACTIVE, started_at=timezone.now())
+                    subscription.save()
+                else:
+                    subscription = Subscription.objects.create(store=store, plan=plan, status=SubscriptionStatus.PENDING)
+                    subscription.save()
+            return redirect('plans')  # temporary, becomes the pending page later
+    else:
+        form = StoreCreateForm()
+    return render(request, 'portal/create-store.html', {'form':form, 'plan':plan})
