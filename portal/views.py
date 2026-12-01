@@ -27,6 +27,7 @@ def landing(request):
     return render(request,'portal/landing.html',{'featured_stores':featured_stores})
 
 
+@login_required
 def plans(request):
 
     plans = Plan.objects.filter(is_active=True).order_by('price')

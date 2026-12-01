@@ -11,8 +11,8 @@
     <div class='plan_card'>
         <p>{{plan.name}}</p>
         <p>{{plan.price}} SP</p>
-        <p>Max products: {{plan.max_products}}</p>
-        <p>Max employees: {{plan.max_employees}}</p>
+        <p>Max products: {{plan.max_products|default:"Unlimited"}}</p>
+        <p>Max employees: {{plan.max_employees|default:"Unlimited"}}</p>
         {% if plan.allows_custom_theme %}
         <p>Allows Custom Theme</p>
         {% else %}
