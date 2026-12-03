@@ -112,6 +112,7 @@ TEMPLATES = [
                 'store.context_processors.store_footer',
                 'store.context_processors.platform_url',
                 'store.context_processors.base_template',
+                'portal.context_processors.user_store',
             ],
         },
     },

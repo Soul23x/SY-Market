@@ -4,6 +4,15 @@
 <ul class='upper_navbar'>
     <li class='upper_navbar_item'><a href="{{platform_url}}{% url 'profile' %}">Profile</a></li>
     <li class='upper_navbar_item'><a href="{{platform_url}}{% url 'logout' %}">Logout</a></li>
+    {% if user_store %}
+    <li class='upper_navbar_item'>
+        <a href="{% url 'store_pending' %}">My Store</a>
+    </li>
+    {% else %}
+    <li class='upper_navbar_item'>
+        <a href="{% url 'plans' %}">Make your store</a>
+    </li>
+    {% endif %}
 </ul>
 {% else %}
 <ul class='upper_navbar'>
