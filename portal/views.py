@@ -9,7 +9,8 @@ from django.db import transaction
 from django.core.exceptions import PermissionDenied
 from accounts.models import StoreOwner
 from store.models import StoreConfig, Colors, Theme, Font
-from .forms import StoreCreateForm
+from .forms import StoreCreateForm, SubscriptionPaymentForm
+from django.contrib import messages
 
 
 
@@ -47,7 +48,7 @@ def create_store(request, plan_id):
     plan = get_object_or_404(Plan,id=plan_id, is_active=True)
 
     if hasattr(request.user, 'store_owner'):
-        return redirect('plans')  # temporary, becomes "My Store" later
+        return redirect('store_pending')
 
     if request.user.employments.exists():
         raise PermissionDenied('Employees cannot own a store')
@@ -60,15 +61,15 @@ def create_store(request, plan_id):
                 store = form.save(commit=False)
                 store.owner=owner
                 store.save()
-                config=StoreConfig.objects.create(store=store, color_pattern=Colors.YELLOW, theme=Theme.LIGHT, font=Font.TAHOMA)
-                config.save()
+                StoreConfig.objects.create(store=store, color_pattern=Colors.YELLOW, theme=Theme.LIGHT, font=Font.TAHOMA)
                 if plan.price == 0:
-                    subscription = Subscription.objects.create(store=store, plan=plan, status=SubscriptionStatus.ACTIVE, started_at=timezone.now())
-                    subscription.save()
+                    status, started_at = SubscriptionStatus.ACTIVE, timezone.now()
                 else:
-                    subscription = Subscription.objects.create(store=store, plan=plan, status=SubscriptionStatus.PENDING)
-                    subscription.save()
-            return redirect('store_pending')
+                    status, started_at = SubscriptionStatus.PENDING, None
+                Subscription.objects.create(store=store, plan=plan, status=status, started_at=started_at)
+            if plan.price == 0:
+                return redirect('store_pending')    
+            return redirect('payment_submit')
     else:
         form = StoreCreateForm()
     return render(request, 'portal/create-store.html', {'form':form, 'plan':plan})
@@ -95,3 +96,30 @@ def store_pending(request):
     }
 
     return render(request,'portal/store-pending.html', context)
+
+
+@login_required
+def payment_submit(request):
+
+    if not hasattr(request.user,'store_owner'):
+        return redirect('plans')
+
+    store = request.user.store_owner.store
+    subscription = store.subscription
+
+    if subscription.payments.filter(status=SubscriptionPaymentStatus.PENDING).exists():
+        return redirect('store_pending')
+    if subscription.plan.price == 0:
+        return redirect('store_pending')
+
+    if request.method == 'POST':
+        form = SubscriptionPaymentForm(request.POST)
+        if form.is_valid():
+            payment = form.save(commit=False)
+            payment.subscription = subscription
+            payment.save()
+            messages.success(request, 'Payment submitted, waiting for review')
+            return redirect('store_pending')
+    else:
+        form = SubscriptionPaymentForm()
+    return render(request, 'portal/payment-submit.html',{'form':form, 'subscription':subscription})

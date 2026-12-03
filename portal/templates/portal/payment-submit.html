@@ -1,0 +1,20 @@
+{% extends "base-platform.html" %}
+
+{% block title %}Payment{% endblock title %}
+
+{% block content %}
+
+<div class='payment_info_block'>
+    <p>Plan: {{subscription.plan.name}}</p>
+    <p>Price: {{subscription.plan.price}} SP/month</p>
+</div>
+
+<div class='payment_form_block'>
+    <form method='post' class='payment_form'>
+        {% csrf_token %}
+        {{form.as_p}}
+        <button type='submit' class='confirm_button'>Confirm</button>
+    </form>
+</div>
+
+{% endblock content %}

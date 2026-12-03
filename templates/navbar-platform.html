@@ -5,13 +5,12 @@
     <li class='upper_navbar_item'><a href="{{platform_url}}{% url 'profile' %}">Profile</a></li>
     <li class='upper_navbar_item'><a href="{{platform_url}}{% url 'logout' %}">Logout</a></li>
     {% if user_store %}
-    <li class='upper_navbar_item'>
-        <a href="{% url 'store_pending' %}">My Store</a>
-    </li>
+    <li class='upper_navbar_item'><a href="{% url 'store_pending' %}">My Store</a></li>
+    {% if user_store_is_live %}
+        <li class='upper_navbar_item'><a href="{{ user_store.get_url }}/dashboard/">Open store dashboard</a></li>
+    {% endif %}
     {% else %}
-    <li class='upper_navbar_item'>
-        <a href="{% url 'plans' %}">Make your store</a>
-    </li>
+    <li class='upper_navbar_item'><a href="{% url 'plans' %}">Make your store</a></li>
     {% endif %}
 </ul>
 {% else %}

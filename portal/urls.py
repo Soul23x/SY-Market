@@ -9,6 +9,8 @@ urlpatterns = [
 
     path('create-store/<int:plan_id>/', views.create_store, name='create_store'),
 
-    path('store/pending/', views.store_pending, name='store_pending')
+    path('store/pending/', views.store_pending, name='store_pending'),
+
+    path('store/payment/', views.payment_submit, name='payment_submit'),
     
 ]
