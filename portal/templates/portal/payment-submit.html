@@ -5,8 +5,12 @@
 {% block content %}
 
 <div class='payment_instructions_block'>
+    {% if shamcash_account %}
     <p>Send Amount Via ShamCash To: {{shamcash_account}}</p>
+    {% endif %}
+    {% if syriatelcash_account %}
     <p>Send Amount Via SyriatelCash To: {{syriatelcash_account}}</p>
+    {% endif %}
 </div>
 
 <div class='payment_info_block'>
