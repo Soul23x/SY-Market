@@ -1,0 +1,20 @@
+{% extends "base-platform.html" %}
+
+{% block content %}
+
+<div class='store_status_block'>
+    {% if store.approval_status == 'REJECTED' %}
+    <p>Store Rejected: {{store.rejection_reason}}</p>
+    {% elif store.is_live %}
+    <p>Your store is live</p>
+    <a href='{{store.get_url}}'>My Store</a>
+    {% elif subscription.status == 'PENDING' and has_pending_payment %}
+    <p>Payment received, waiting for review</p>
+    {% elif subscription.status == 'PENDING' %}
+    <p>Submit your payment</p>
+    {% else %}
+    <p>Waiting for approval</p>
+    {% endif %}
+</div>
+
+{% endblock content %}

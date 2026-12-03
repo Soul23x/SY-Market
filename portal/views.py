@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from catalog.views import home as store_home
 from store.models import Store, StoreApprovalStatus
-from .models import SubscriptionStatus, Plan, Subscription
+from .models import SubscriptionStatus, Plan, Subscription, SubscriptionPaymentStatus
 from django.db.models import Q
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
@@ -68,7 +68,30 @@ def create_store(request, plan_id):
                 else:
                     subscription = Subscription.objects.create(store=store, plan=plan, status=SubscriptionStatus.PENDING)
                     subscription.save()
-            return redirect('plans')  # temporary, becomes the pending page later
+            return redirect('store_pending')
     else:
         form = StoreCreateForm()
     return render(request, 'portal/create-store.html', {'form':form, 'plan':plan})
+
+
+
+@login_required
+def store_pending(request):
+
+    if not hasattr(request.user,'store_owner'):
+        return redirect('plans')
+
+    store = request.user.store_owner.store
+    subscription = store.subscription
+
+    has_pending_payment = subscription.payments.filter(
+        status=SubscriptionPaymentStatus.PENDING
+    ).exists()
+
+    context = {
+        'store':store,
+        'subscription':subscription,
+        'has_pending_payment':has_pending_payment
+    }
+
+    return render(request,'portal/store-pending.html', context)
