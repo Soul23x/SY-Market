@@ -4,6 +4,18 @@
 
 {% block content %}
 
+<div class='subscription_card'>
+    <p>Plan: {{ subscription.plan.name }}</p>
+    <p>Status: {{ subscription.status }}</p>
+    {% if subscription.expires_at is None %}
+    <p>Never expires</p>
+    {% elif subscription.is_expired %}
+    <p>Expired on {{ subscription.expires_at|date:"Y-m-d" }}</p>
+    {% else %}
+    <p>Expires: {{ subscription.expires_at|date:"Y-m-d" }} ({{ subscription.days_left }} days left)</p>
+    {% endif %}
+</div>
+
 <div class='store_status_block'>
     {% if store.approval_status == 'REJECTED' %}
     <p>Store Rejected: {{store.rejection_reason}}</p>

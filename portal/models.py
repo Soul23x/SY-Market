@@ -48,6 +48,13 @@ class Subscription(models.Model):
             return True
         return False
 
+    @property
+    def days_left(self):
+        if self.expires_at is None or self.is_expired:
+            return None
+        else:
+            return (self.expires_at -timezone.now()).days 
+
     def __str__(self):
         return f'{self.store.name} - {self.plan.name}'
 
