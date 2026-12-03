@@ -118,6 +118,7 @@ def payment_submit(request):
         if form.is_valid():
             payment = form.save(commit=False)
             payment.subscription = subscription
+            payment.amount = subscription.plan.price
             payment.save()
             messages.success(request, 'Payment submitted, waiting for review')
             return redirect('store_pending')

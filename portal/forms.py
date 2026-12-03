@@ -12,4 +12,4 @@ class StoreCreateForm(forms.ModelForm):
 class SubscriptionPaymentForm(forms.ModelForm):
     class Meta:
         model = SubscriptionPayment
-        fields = ['method', 'transaction_id', 'sender_phone', 'amount']
+        fields = ['method', 'transaction_id', 'sender_phone']
