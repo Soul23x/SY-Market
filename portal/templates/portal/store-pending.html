@@ -4,6 +4,7 @@
 
 {% block content %}
 
+<h3 class='subscription_header'></h3>
 <div class='subscription_card'>
     <p>Plan: {{ subscription.plan.name }}</p>
     <p>Status: {{ subscription.status }}</p>
@@ -16,6 +17,8 @@
     {% endif %}
 </div>
 
+
+<h3 class='store_status_header'>Status</h3>
 <div class='store_status_block'>
     {% if store.approval_status == 'REJECTED' %}
     <p>Store Rejected: {{store.rejection_reason}}</p>
@@ -29,6 +32,25 @@
     {% else %}
     <p>Waiting for approval</p>
     {% endif %}
+</div>
+
+
+<h3 class='payment_history_header'>Payment history</h3>
+<div class='payment_history_block'>
+    {% for payment in payments %}
+    <div class='payment_card'>
+        <p>Amount: {{payment.amount}} SP</p>
+        <p>Method: {{payment.get_method_display}}</p>
+        <p>Transaction ID: {{payment.transaction_id}}</p>
+        <p>Created At: {{payment.created_at|date:"Y-m-d H:i"}}</p>
+        <p>Status: {{payment.status}}</p>
+        {% if payment.rejection_reason %}
+        <p>Reason: {{ payment.rejection_reason }}</p>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p class='no_payments'>No payments yet</p>
+    {% endfor %}
 </div>
 
 {% endblock content %}

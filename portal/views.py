@@ -92,7 +92,8 @@ def store_pending(request):
     context = {
         'store':store,
         'subscription':subscription,
-        'has_pending_payment':has_pending_payment
+        'has_pending_payment':has_pending_payment,
+        'payments': subscription.payments.order_by('-created_at')
     }
 
     return render(request,'portal/store-pending.html', context)
