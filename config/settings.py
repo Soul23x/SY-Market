@@ -63,6 +63,10 @@ DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'no-reply@sy-market.local')
 TIME_ZONE = 'Asia/Damascus'
 
 
+SHAMCASH_ACCOUNT = os.getenv('SHAMCASH_ACCOUNT', '')
+SYRIATELCASH_ACCOUNT = os.getenv('SYRIATELCASH_ACCOUNT', '')
+
+
 # Application definition
 
 INSTALLED_APPS = [

@@ -11,6 +11,7 @@ from accounts.models import StoreOwner
 from store.models import StoreConfig, Colors, Theme, Font
 from .forms import StoreCreateForm, SubscriptionPaymentForm
 from django.contrib import messages
+from django.conf import settings
 
 
 
@@ -124,4 +125,4 @@ def payment_submit(request):
             return redirect('store_pending')
     else:
         form = SubscriptionPaymentForm()
-    return render(request, 'portal/payment-submit.html',{'form':form, 'subscription':subscription})
+    return render(request, 'portal/payment-submit.html',{'form':form, 'subscription':subscription, 'shamcash_account': settings.SHAMCASH_ACCOUNT, 'syriatelcash_account':settings.SYRIATELCASH_ACCOUNT})
