@@ -21,3 +21,15 @@ def is_safe_url(url):
     if host.endswith('.'+domain) and scheme in ('http','https'):
         return True
     return False
+
+
+def platform_base_url():
+    scheme = settings.PLATFORM_SCHEME
+    platform_domain = settings.PLATFORM_DOMAIN
+    port = settings.PLATFORM_PORT
+    
+    if port in ('80','443'):
+        base_url = f'{scheme}://{platform_domain}'
+    else:
+        base_url = f'{scheme}://{platform_domain}:{port}'
+    return base_url
