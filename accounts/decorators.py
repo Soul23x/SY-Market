@@ -8,6 +8,8 @@ from django.http import Http404
 def require_permission(permission_type):
     def decorator(view):
         def wrapper(request,*args,**kwargs):
+            if request.store is None:
+                raise Http404
             is_owner = request.store is not None and request.store.owner.user == request.user
             employment = Employee.objects.filter(user=request.user,store=request.store,is_active=True).first()
             if not (is_owner or (employment is not None and employment.has_permission(permission_type))):
