@@ -22,7 +22,7 @@ class StoreApprovalStatus(models.TextChoices):
     REJECTED = "REJECTED", "Rejected"
 
 
-#use a model form
+
 class Store(models.Model):
 
     owner = models.OneToOneField('accounts.StoreOwner',on_delete=models.PROTECT,related_name='store')
@@ -48,19 +48,16 @@ class Store(models.Model):
     rejection_reason = models.TextField(blank=True,default='')
 
     @property
-    def is_live(self):
-        if self.approval_status != StoreApprovalStatus.APPROVED:
-            return False
-        if not self.is_active:
-            return False
-        try:
+    def is_paid_up(self):
+        try: 
             subscription = self.subscription
         except ObjectDoesNotExist:
-            return False
-        if subscription.status == SubscriptionStatus.ACTIVE and subscription.is_expired is False:
-            return True
-        else:
-            return False
+            return False 
+        return (self.approval_status == StoreApprovalStatus.APPROVED and subscription.status == SubscriptionStatus.ACTIVE and not subscription.is_expired)
+
+    @property
+    def is_live(self):
+        return self.is_active and self.is_paid_up
 
     def get_url(self):
         url = f'{settings.PLATFORM_SCHEME}://{self.subdomain}.{settings.PLATFORM_DOMAIN}'
