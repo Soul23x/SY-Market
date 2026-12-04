@@ -4,7 +4,35 @@
 
 {% block content %}
 
-<h3 class='subscription_header'></h3>
+
+<h3 class='store_status_header'>Status</h3>
+<div class='store_status_block'>
+    {% if store.approval_status == 'REJECTED' %}
+    <p>Store Rejected: {{store.rejection_reason}}</p>
+    {% elif store.is_live %}
+    <p>Your store is live</p>
+    <a href="{{ user_store.get_url }}/dashboard/">My Store</a>
+    {% elif subscription.status == 'PENDING' and has_pending_payment %}
+    <p>Payment received, waiting for review</p>
+    {% elif subscription.status == 'PENDING' %}
+    <a href="{% url 'payment_submit' %}" class='payment_submit_button'>Submit your payment</a>
+    {% elif subscription.status == 'PENDING' %}
+    <p>Submit your payment</p>
+    <a href="{% url 'payment_submit' %}">Pay now</a>
+    {% elif subscription.is_expired and has_pending_payment %}
+    <p>Renewal payment received, waiting for review</p>
+    {% elif subscription.is_expired %}
+    <p>Your subscription has expired. Renew to bring your store back.</p>
+    {% elif store.approval_status == 'APPROVED' and not store.is_active %}
+    <p>You deactivated your store. Activate it from the store settings.</p>
+    {% else %}
+    <p>Waiting for approval</p>
+    {% endif %}
+</div>
+
+
+
+<h3 class='subscription_header'>Subscription</h3>
 <div class='subscription_card'>
     <p>Plan: {{ subscription.plan.name }}</p>
     <p>Status: {{ subscription.status }}</p>
@@ -20,22 +48,6 @@
     {% endif %}
 </div>
 
-
-<h3 class='store_status_header'>Status</h3>
-<div class='store_status_block'>
-    {% if store.approval_status == 'REJECTED' %}
-    <p>Store Rejected: {{store.rejection_reason}}</p>
-    {% elif store.is_live %}
-    <p>Your store is live</p>
-    <a href="{{ user_store.get_url }}/dashboard/">My Store</a>
-    {% elif subscription.status == 'PENDING' and has_pending_payment %}
-    <p>Payment received, waiting for review</p>
-    {% elif subscription.status == 'PENDING' %}
-    <a href="{% url 'payment_submit' %}" class='payment_submit_button'>Submit your payment</a>
-    {% else %}
-    <p>Waiting for approval</p>
-    {% endif %}
-</div>
 
 
 <h3 class='payment_history_header'>Payment history</h3>
