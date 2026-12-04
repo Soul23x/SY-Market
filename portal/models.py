@@ -53,7 +53,15 @@ class Subscription(models.Model):
         if self.expires_at is None or self.is_expired:
             return None
         else:
-            return (self.expires_at -timezone.now()).days 
+            return (self.expires_at -timezone.now()).days
+
+    @property
+    def can_renew(self):
+        if self.plan.price == 0 or self.status != SubscriptionStatus.ACTIVE:
+            return False
+        if self.is_expired or ((self.days_left is not None) and self.days_left <= 3):
+            return True 
+        return False
 
     def __str__(self):
         return f'{self.store.name} - {self.plan.name}'

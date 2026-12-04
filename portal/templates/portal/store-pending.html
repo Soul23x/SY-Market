@@ -15,6 +15,9 @@
     {% else %}
     <p>Expires: {{ subscription.expires_at|date:"Y-m-d" }} ({{ subscription.days_left }} days left)</p>
     {% endif %}
+    {% if subscription.can_renew and not has_pending_payment %}
+    <a href="{% url 'payment_submit' %}" class='renew_button'>Renew</a>
+    {% endif %}
 </div>
 
 
