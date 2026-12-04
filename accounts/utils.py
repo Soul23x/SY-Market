@@ -24,12 +24,7 @@ def is_safe_url(url):
 
 
 def platform_base_url():
-    scheme = settings.PLATFORM_SCHEME
-    platform_domain = settings.PLATFORM_DOMAIN
-    port = settings.PLATFORM_PORT
-    
-    if port in ('80','443'):
-        base_url = f'{scheme}://{platform_domain}'
-    else:
-        base_url = f'{scheme}://{platform_domain}:{port}'
-    return base_url
+    url = f'{settings.PLATFORM_SCHEME}://{settings.PLATFORM_DOMAIN}'
+    if settings.PLATFORM_PORT:
+        url += f':{settings.PLATFORM_PORT}'
+    return url
