@@ -12,5 +12,9 @@ urlpatterns = [
     path('store/pending/', views.store_pending, name='store_pending'),
 
     path('store/payment/', views.payment_submit, name='payment_submit'),
+
+    path('employments/', views.my_employments, name='my_employments'),
+
+    path('employment/<int:employment_id>/leave/', views.leave_store, name='leave_store'),
     
 ]

@@ -9,6 +9,8 @@
     {% if user_store_is_live %}
         <li class='upper_navbar_item'><a href="{{ user_store.get_url }}/dashboard/">Open store dashboard</a></li>
     {% endif %}
+    {% elif user_employments %}
+        <li class='upper_navbar_item'><a href="{% url 'my_employments' %}">My Employments</a></li>
     {% else %}
     <li class='upper_navbar_item'><a href="{% url 'plans' %}">Make your store</a></li>
     {% endif %}

@@ -1,0 +1,28 @@
+{% extends "base-platform.html" %}
+
+{% block content %}
+
+<h3 class='employments_header'>Employments</h3>
+<div class='employments_block'>
+    {% for employment in employments %}
+    <div class='employment_card'>
+        <p>Store: {{ employment.store.name }}</p>
+        <p>Joined At: {{ employment.joined_at|date:"Y-m-d" }}</p>
+        {% if not employment.is_active %}
+        <p>Your access was deactivated by the store owner.</p>
+        {% elif not employment.store.is_paid_up %}
+        <p>Store currently unavailable.</p>
+        {% else %}
+        <a href="{{ employment.store.get_url }}/dashboard/">Open dashboard</a>
+        {% endif %}
+        <form method='post' action="{% url 'leave_store' employment.id %}" onsubmit="return confirm('Leave This Store ?')" class='inline-form'>
+            {% csrf_token %}
+            <button type='submit' class='leave_store_button'>Leave store</button>
+        </form>
+    </div>
+{% empty %}
+<p>No Assigned Store</p>
+{% endfor %}
+</div>
+
+{% endblock content %}

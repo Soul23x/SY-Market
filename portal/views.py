@@ -6,12 +6,12 @@ from django.db.models import Q
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.core.exceptions import PermissionDenied
 from accounts.models import StoreOwner
 from store.models import StoreConfig, Colors, Theme, Font
 from .forms import StoreCreateForm, SubscriptionPaymentForm
 from django.contrib import messages
 from django.conf import settings
+from django.views.decorators.http import require_POST
 
 
 
@@ -52,7 +52,8 @@ def create_store(request, plan_id):
         return redirect('store_pending')
 
     if request.user.employments.exists():
-        raise PermissionDenied('Employees cannot own a store')
+        messages.error(request, 'Employees cannot own a store')
+        return redirect('my_employments')
 
     if request.method == 'POST':
         form = StoreCreateForm(request.POST)
@@ -126,3 +127,21 @@ def payment_submit(request):
     else:
         form = SubscriptionPaymentForm()
     return render(request, 'portal/payment-submit.html',{'form':form, 'subscription':subscription, 'shamcash_account': settings.SHAMCASH_ACCOUNT, 'syriatelcash_account':settings.SYRIATELCASH_ACCOUNT})
+
+
+@login_required
+def my_employments(request):
+
+    employments = request.user.employments.select_related('store').order_by('-joined_at')
+
+    return render(request, 'portal/my-employments.html', {'employments':employments})
+
+
+@login_required
+@require_POST
+def leave_store(request, employment_id):
+    employment = get_object_or_404(request.user.employments, id=employment_id)
+    store_name = employment.store.name
+    employment.delete()
+    messages.success(request, f'You left "{store_name}"')
+    return redirect('my_employments')
