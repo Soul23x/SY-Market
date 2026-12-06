@@ -59,6 +59,14 @@ class Store(models.Model):
     def is_live(self):
         return self.is_active and self.is_paid_up
 
+    @property
+    def can_customize(self):
+        try:
+            subscription = self.subscription
+        except ObjectDoesNotExist:
+            return False
+        return subscription.plan.allows_custom_theme
+
     def get_url(self):
         url = f'{settings.PLATFORM_SCHEME}://{self.subdomain}.{settings.PLATFORM_DOMAIN}'
         if settings.PLATFORM_PORT:

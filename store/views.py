@@ -48,6 +48,10 @@ def store_settings_toggle_active(request):
 @require_permission(PermissionType.MANAGE_STORE_UI)
 def store_customization(request):
 
+    if not request.store.can_customize:
+        messages.error(request, 'Store customization is not available on your plan')
+        return redirect('dashboard_home')
+
     store_config = request.store.config
 
     if request.method=='POST':
@@ -60,10 +64,5 @@ def store_customization(request):
             return redirect('dashboard_home')
     else :
         form = StoreConfigForm(instance=store_config)
-
-    # theme_choices = Theme.choices
-    # color_choices = Colors.choices
-    # font_choices = Font.choices
-    # we don't need those
     
     return render(request,'store/store-customization.html',{'form':form})

@@ -13,9 +13,11 @@ def dashboard_permissions(request):
             'can_access_payments': False,
             'is_store_owner': False,
             'is_store_employee': False,
+            'can_customize_store': False,
         }
     else:
         return {
+            'can_customize_store': request.store is not None and request.store.can_customize,
             'can_access_store_ui': has_permission(request.user, PermissionType.MANAGE_STORE_UI, request.store),
             'can_access_products': has_permission(request.user, PermissionType.MANAGE_PRODUCTS, request.store),
             'can_access_orders': has_permission(request.user, PermissionType.MANAGE_ORDERS, request.store),

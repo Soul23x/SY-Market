@@ -17,7 +17,7 @@
 
     <li class='navbar_item'><a href="{% url 'dashboard_home' %}">Dashboard</a></li>
 
-    {% if can_access_store_ui %}
+    {% if can_access_store_ui and can_customize_store %}
     <li class='navbar_item'><a href="{% url 'store_customization' %}">Store Customization</a></li>
     {% endif %}
 
