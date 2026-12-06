@@ -72,6 +72,12 @@ class Store(models.Model):
             return False
         return Product.objects.filter(category__store = self).count() >= plan.max_products
 
+    def employee_limit_reached(self):
+        plan = self.subscription.plan
+        if plan.max_employees is None:
+            return False
+        return self.employees.count() >= plan.max_employees
+
     def __str__(self):
         return self.name
 

@@ -236,6 +236,10 @@ def employee_detail(request,employee_id):
 @owner_required
 def employee_add(request):
 
+    if request.store.employee_limit_reached():
+        messages.error(request, 'Employee limit reached for your plan')
+        return redirect('employee_list')
+
     if request.method=='POST':
         form = EmployeeAddForm(request.POST,store=request.store)
         if form.is_valid():
