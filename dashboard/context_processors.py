@@ -1,7 +1,21 @@
 from accounts.models import PermissionType, Employee
 from .views import has_permission
+from django.core.exceptions import ObjectDoesNotExist
 
 # important for sending permissions to dashboard navbar template
+
+def expiry_warning_days(user, store):
+    if store is None or not is_store_owner(user, store):
+        return None
+    try:
+        subscription = store.subscription
+    except ObjectDoesNotExist:
+        return None
+    days = subscription.days_left
+    if days is not None and days <= 3:
+        return days
+    else:
+        return None
 
 def dashboard_permissions(request):
     if not hasattr(request, 'user') or not request.user.is_authenticated:
@@ -14,6 +28,7 @@ def dashboard_permissions(request):
             'is_store_owner': False,
             'is_store_employee': False,
             'can_customize_store': False,
+            'expiry_warning_days': None,
         }
     else:
         return {
@@ -25,6 +40,7 @@ def dashboard_permissions(request):
             'can_access_payments': has_permission(request.user, PermissionType.MANAGE_PAYMENTS, request.store),
             'is_store_owner': is_store_owner(request.user,request.store),
             'is_store_employee': is_store_employee(request.user,request.store),
+            'expiry_warning_days': expiry_warning_days(request.user, request.store),
         }
 
 def is_store_owner(user,store):

@@ -8,7 +8,14 @@
 
 <body class='base_body'>
     {% include "navbar-dashboard.html" %}
-
+    {% if expiry_warning_days is not None %}
+        <div class='messages_container'>
+            <div class="alert alert_warning">
+                Your subscription expires in {{ expiry_warning_days }} day(s).
+                <a href="{{ platform_url }}{% url 'store_pending' %}">Renew</a>
+            </div>
+        </div>
+    {% endif %}
     {% if messages %}
     <div class='messages_container'>
         {% for message in messages %}
