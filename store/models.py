@@ -65,6 +65,13 @@ class Store(models.Model):
             url += f':{settings.PLATFORM_PORT}'
         return url
 
+    def product_limit_reached(self):
+        from catalog.models import Product
+        plan = self.subscription.plan
+        if plan.max_products is None:
+            return False
+        return Product.objects.filter(category__store = self).count() >= plan.max_products
+
     def __str__(self):
         return self.name
 

@@ -345,6 +345,10 @@ def product_toggle_active(request,product_id):
 @require_permission(PermissionType.MANAGE_PRODUCTS)
 def product_add(request):
 
+    if request.store.product_limit_reached():
+        messages.error(request, 'Product limit reached for your plan')
+        return redirect('dashboard_product_list')
+
     if request.method=='POST':
         form = ProductForm(request.POST,request.FILES,store=request.store)
         if form.is_valid():
